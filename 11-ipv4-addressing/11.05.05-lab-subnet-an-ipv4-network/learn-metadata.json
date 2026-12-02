@@ -2,6 +2,7 @@
     "title": "Работа в симуляторе: Разделение IPv4-сети на подсети",
     "shortName": "lab-11.5.5",
     "materialType": "lab",
+    "answersIn": "environment",
     "description": "Цель лабораторной работы: отработка навыков, необходимых для сегментации IPv4-сети.",
     "difficulty": 1,
     "duration": "PT0H23M",
