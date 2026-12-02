@@ -2,6 +2,7 @@
     "title": "Работа в симуляторе: представление сети",
     "shortName": "lab-1.5.5",
     "materialType": "lab",
+    "answersIn": "environment",
     "description": "Цель лабораторной работы: изучить возможности симулятора как средства моделирования представлений сети.",
     "difficulty": 1,
     "duration": "PT0H13M",
