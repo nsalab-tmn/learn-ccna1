@@ -12,6 +12,9 @@
     "text": {
         "$ref": "./README.md"
     },
+    "assets": {
+        "$ref": "./assets"
+    },
     "competency": {
         "produces": {
             "id": "ksa.ccna1.ipv4-addressing.subnet-an-ipv4-network",

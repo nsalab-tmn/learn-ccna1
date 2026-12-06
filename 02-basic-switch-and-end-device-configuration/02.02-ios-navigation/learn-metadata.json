@@ -12,6 +12,9 @@
     "text": {
         "$ref": "./README.md"
     },
+    "assets": {
+        "$ref": "./assets"
+    },
     "competency": {
         "produces": {
             "id": "ksa.ccna1.basic-switch-and-end-device-configuration.ios-navigation",
