@@ -2,6 +2,7 @@
 name: 17.7.6 Troubleshoot Connectivity Issues
 ui:
   diagnostics: false
+auto_mdix: false
 devices:
 - name: R1
   type: router
