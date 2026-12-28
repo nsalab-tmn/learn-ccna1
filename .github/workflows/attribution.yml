@@ -1,6 +1,7 @@
 name: attribution
 
-# The job reads the messages of the PR's commits, its title and its body through the API and
+# The job reads the PR's commits (their messages, authors and committers), its title and its body
+# through the API and
 # runs no code of the PR. An API error fails the job, so it never passes unread.
 on:
   pull_request:
@@ -26,8 +27,12 @@ jobs:
             const commits = await github.paginate(github.rest.pulls.listCommits, { ...pull, per_page: 100 });
             if (commits.length === 0) throw new Error('No commits were read');
             const bad = [];
+            const named = new RegExp(tools, 'i');
             for (const c of commits) {
               if (trailer.test(c.commit.message)) bad.push(`commit ${c.sha.slice(0, 7)}: a co-author line naming a tool`);
+              for (const [role, p] of [['author', c.commit.author], ['committer', c.commit.committer]]) {
+                if (p && named.test(`${p.name || ''} ${p.email || ''}`)) bad.push(`commit ${c.sha.slice(0, 7)}: the ${role} names a tool`);
+              }
             }
             const text = `${pr.title}\n${pr.body || ''}`;
             if (trailer.test(text)) bad.push('title or body: a co-author line naming a tool');
