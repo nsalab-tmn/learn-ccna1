@@ -1,0 +1,41 @@
+name: attribution
+
+# The job reads the PR's commits (their messages, authors and committers), its title and its body
+# through the API and
+# runs no code of the PR. An API error fails the job, so it never passes unread.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  no-tool-coauthor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const tools = '(claude|anthropic|copilot|openai|chatgpt|codex|cursor|gemini)';
+            const trailer = new RegExp(`^\\W*co-authored-by:.*${tools}`, 'im');
+            const footer = new RegExp(`^\\W*generated (with|by|using)\\b.*${tools}`, 'im');
+            const pull = { ...context.repo, pull_number: context.issue.number };
+            const { data: pr } = await github.rest.pulls.get(pull);
+            const commits = await github.paginate(github.rest.pulls.listCommits, { ...pull, per_page: 100 });
+            if (commits.length === 0) throw new Error('No commits were read');
+            const bad = [];
+            const named = new RegExp(tools, 'i');
+            for (const c of commits) {
+              if (trailer.test(c.commit.message)) bad.push(`commit ${c.sha.slice(0, 7)}: a co-author line naming a tool`);
+              for (const [role, p] of [['author', c.commit.author], ['committer', c.commit.committer]]) {
+                if (p && named.test(`${p.name || ''} ${p.email || ''}`)) bad.push(`commit ${c.sha.slice(0, 7)}: the ${role} names a tool`);
+              }
+            }
+            const text = `${pr.title}\n${pr.body || ''}`;
+            if (trailer.test(text)) bad.push('title or body: a co-author line naming a tool');
+            if (footer.test(text)) bad.push('title or body: a "generated with" footer naming a tool');
+            if (bad.length) core.setFailed(`${bad.join('\n')}\nCommits and pull requests must not name an AI tool as co-author.`);
+            else core.info(`${commits.length} commit(s), the title and the body are clean`);
