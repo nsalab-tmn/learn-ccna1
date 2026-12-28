@@ -1,0 +1,28 @@
+name: attribution
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - name: No AI tool named as co-author or generator
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          pat='(claude|anthropic|copilot|openai|chatgpt|cursor|gemini)'
+          bad=0
+          if gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/commits" --paginate --jq '.[].commit.message' \
+             | grep -iE "^co-authored-by:.*$pat"; then
+            echo "::error::A commit of this PR names an AI tool as co-author."; bad=1
+          fi
+          if printf '%s\n%s\n' "$TITLE" "$BODY" | grep -iE "^co-authored-by:.*$pat|generated with.*$pat"; then
+            echo "::error::The PR's title or body names an AI tool as co-author or generator."; bad=1
+          fi
+          exit $bad
